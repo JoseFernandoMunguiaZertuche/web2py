@@ -26,6 +26,13 @@ class TestContentType(unittest.TestCase):
             ".pickle": "application/python-pickle",
             ".w2p": "application/w2p",
             ".md": "text/x-markdown; charset=utf-8",
+            # formats that browsers refuse or can't show as text/plain
+            ".avif": "image/avif",
+            ".mjs": "application/javascript",
+            ".wasm": "application/wasm",
+            ".webmanifest": "application/manifest+json",
+            ".webp": "image/webp",
+            ".woff2": "font/woff2",
         }
         for k, v in mapping.items():
             self.assertEqual(contenttype(k), v)

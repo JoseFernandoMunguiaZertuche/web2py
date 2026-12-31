@@ -18,6 +18,8 @@ Additions:
  - .jsonp: application/jsonp
  - .pickle: application/python-pickle
  - .w2p': application/w2p
+ - .avif, .eot, .jsonld, .mjs, .opus, .wasm, .weba, .webmanifest, .webp, .woff2:
+   the types that browsers expect
 """
 
 __all__ = ["contenttype"]
@@ -72,6 +74,7 @@ CONTENT_TYPE = {
     ".au": "audio/basic",
     ".avf": "video/x-msvideo",
     ".avi": "video/x-msvideo",
+    ".avif": "image/avif",
     ".aw": "application/x-applix-word",
     ".awb": "audio/amr-wb",
     ".awk": "application/x-awk",
@@ -174,6 +177,7 @@ CONTENT_TYPE = {
     ".eml": "message/rfc822",
     ".emp": "application/vnd.emusic-emusic_package",
     ".ent": "application/xml-external-parsed-entity",
+    ".eot": "application/vnd.ms-fontobject",
     ".eps": "image/x-eps",
     ".eps.bz2": "image/x-bzeps",
     ".eps.gz": "image/x-gzeps",
@@ -298,6 +302,7 @@ CONTENT_TYPE = {
     ".jpx": "image/jp2",
     ".js": "application/javascript",
     ".json": "application/json",
+    ".jsonld": "application/ld+json",
     ".jsonp": "application/jsonp",
     ".k25": "image/x-kodak-k25",
     ".kar": "audio/midi",
@@ -376,6 +381,7 @@ CONTENT_TYPE = {
     ".midi": "audio/midi",
     ".mif": "application/x-mif",
     ".minipsf": "audio/x-minipsf",
+    ".mjs": "application/javascript",
     ".mk": "text/x-makefile",
     ".mka": "audio/x-matroska",
     ".mkd": "text/x-markdown",
@@ -454,6 +460,7 @@ CONTENT_TYPE = {
     ".ooc": "text/x-ooc",
     ".opml": "text/x-opml+xml",
     ".oprc": "application/vnd.palm",
+    ".opus": "audio/opus",
     ".ora": "image/openraster",
     ".orf": "image/x-olympus-orf",
     ".otc": "application/vnd.oasis.opendocument.chart-template",
@@ -748,6 +755,7 @@ CONTENT_TYPE = {
     ".vsw": "application/vnd.visio",
     ".vtt": "text/vtt",
     ".w2p": "application/w2p",
+    ".wasm": "application/wasm",
     ".wav": "audio/x-wav",
     ".wax": "audio/x-ms-asx",
     ".wb1": "application/x-quattropro",
@@ -756,7 +764,10 @@ CONTENT_TYPE = {
     ".wbmp": "image/vnd.wap.wbmp",
     ".wcm": "application/vnd.ms-works",
     ".wdb": "application/vnd.ms-works",
+    ".weba": "audio/webm",
     ".webm": "video/webm",
+    ".webmanifest": "application/manifest+json",
+    ".webp": "image/webp",
     ".wim": "application/x-ms-wim",
     ".wk1": "application/vnd.lotus-1-2-3",
     ".wk3": "application/vnd.lotus-1-2-3",
@@ -769,6 +780,7 @@ CONTENT_TYPE = {
     ".wmv": "video/x-ms-wmv",
     ".wmx": "audio/x-ms-asx",
     ".woff": "application/font-woff",
+    ".woff2": "font/woff2",
     ".wp": "application/vnd.wordperfect",
     ".wp4": "application/vnd.wordperfect",
     ".wp5": "application/vnd.wordperfect",
