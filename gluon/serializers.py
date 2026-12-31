@@ -10,7 +10,7 @@ import json as json_parser
 import re
 
 import gluon.contrib.rss2 as rss2
-from gluon.html import TAG, XmlComponent, xmlescape
+from gluon.html import TAG, XML, XmlComponent, xmlescape
 from gluon.languages import lazyT
 from gluon.storage import Storage
 
@@ -122,8 +122,10 @@ def xml_safe_key(key):
 
 
 def xml_rec(value, key, quote=True):
+    # TAG escapes the strings it is given, so what is already XML has to be
+    # wrapped in XML(...) or it would be escaped twice
     if hasattr(value, "custom_xml") and callable(value.custom_xml):
-        return value.custom_xml()
+        return XML(value.custom_xml())
     elif isinstance(value, (dict, Storage)):
         return TAG[xml_safe_key(key)](
             *[TAG[xml_safe_key(k)](xml_rec(v, "", quote)) for k, v in value.items()]
@@ -133,11 +135,11 @@ def xml_rec(value, key, quote=True):
             *[TAG.item(xml_rec(item, "", quote)) for item in value]
         )
     elif hasattr(value, "as_list") and callable(value.as_list):
-        return str(xml_rec(value.as_list(), "", quote))
+        return xml_rec(value.as_list(), "", quote)
     elif hasattr(value, "as_dict") and callable(value.as_dict):
-        return str(xml_rec(value.as_dict(), "", quote))
+        return xml_rec(value.as_dict(), "", quote)
     else:
-        return xmlescape(value, quote)
+        return XML(xmlescape(value, quote))
 
 
 def xml(value, encoding="UTF-8", key="document", quote=True):

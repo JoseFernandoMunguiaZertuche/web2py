@@ -119,6 +119,41 @@ class TestSerializers(unittest.TestCase):
         # values are still xml-escaped as before
         self.assertIn("&", serializers.xml({"a": "x & y"}))
 
+    def testXMLEscapesValuesOnce(self):
+        header = '<?xml version="1.0" encoding="UTF-8"?>'
+        self.assertEqual(
+            serializers.xml({"a": "x & <y>", "b": ["1 & 2", {"c": "it's"}]}),
+            header
+            + "<document><a>x &amp; &lt;y&gt;</a>"
+            + "<b><item>1 &amp; 2</item><item><c>it&#x27;s</c></item></b></document>",
+        )
+        self.assertEqual(
+            serializers.xml({"a": "\"x\" & 'y'"}, quote=False),
+            header + "<document><a>\"x\" &amp; 'y'</a></document>",
+        )
+
+    def testXMLNestedObjects(self):
+        class Table(object):
+            def as_list(self):
+                return [{"id": 1, "name": "A & B"}]
+
+        class Record(object):
+            def as_dict(self):
+                return {"id": 2}
+
+        class Custom(object):
+            def custom_xml(self):
+                return "<custom/>"
+
+        self.assertEqual(
+            serializers.xml(
+                {"rows": Table(), "row": Record(), "custom": Custom()}, key="doc"
+            ),
+            '<?xml version="1.0" encoding="UTF-8"?><doc>'
+            "<rows><item><id>1</id><name>A &amp; B</name></item></rows>"
+            "<row><id>2</id></row><custom><custom/></custom></doc>",
+        )
+
     def testXMLSafeKey(self):
         # already-valid names pass through unchanged
         self.assertEqual(serializers.xml_safe_key("book"), "book")
