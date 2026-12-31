@@ -199,9 +199,10 @@ def rangetolist(s, period="min"):
             s = s.replace("*", "0-6", 1)
     match = re.match(r"(\d+)-(\d+)/(\d+)", s)
     if match:
-        for i in range(int(match.group(1)), int(match.group(2)) + 1):
-            if i % int(match.group(3)) == 0:
-                retval.append(i)
+        # the step counts from the start of the range, "1-59/2" are the odd minutes
+        retval = list(
+            range(int(match.group(1)), int(match.group(2)) + 1, int(match.group(3)))
+        )
     return retval
 
 
@@ -227,19 +228,46 @@ def parsecronline(line):
     if len(params) < 7:
         return None
     daysofweek = {"sun": 0, "mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6}
+    monthsofyear = {
+        "jan": 1,
+        "feb": 2,
+        "mar": 3,
+        "apr": 4,
+        "may": 5,
+        "jun": 6,
+        "jul": 7,
+        "aug": 8,
+        "sep": 9,
+        "oct": 10,
+        "nov": 11,
+        "dec": 12,
+    }
+    names = {"dow": daysofweek, "mon": monthsofyear}
     for s, id in zip(params[:5], ["min", "hr", "dom", "mon", "dow"]):
         if not s in [None, "*"]:
             task[id] = []
             vals = s.split(",")
             for val in vals:
+                # days and months can have a name, also in a range
+                val = re.sub(
+                    r"[A-Za-z]+",
+                    lambda m, known=names.get(id, {}): str(
+                        known.get(m.group()[:3].lower(), m.group())
+                    ),
+                    val,
+                )
+                if id == "dow":
+                    # Sunday can also end a range
+                    val = val.replace("-0", "-7")
                 if val != "-1" and "-" in val and "/" not in val:
                     val = "%s/1" % val
                 if "/" in val:
                     task[id] += rangetolist(val, id)
                 elif val.isdigit() or val == "-1":
                     task[id].append(int(val))
-                elif id == "dow" and val[:3].lower() in daysofweek:
-                    task[id].append(daysofweek[val[:3].lower()])
+            if id == "dow":
+                # Sunday is both 0 and 7
+                task[id] = [day % 7 for day in task[id]]
     task["user"] = params[5]
     task["cmd"] = params[6]
     return task

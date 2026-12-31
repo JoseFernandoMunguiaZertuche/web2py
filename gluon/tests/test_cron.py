@@ -11,8 +11,8 @@ import time
 import unittest
 
 from gluon.fileutils import create_app, write_file
-from gluon.newcron import (SimplePool, Token, crondance, reset, stopcron,
-                           subprocess_count)
+from gluon.newcron import (SimplePool, Token, crondance, parsecronline, reset,
+                           stopcron, subprocess_count)
 
 test_app_name = "_test_cron"
 appdir = os.path.join("applications", test_app_name)
@@ -54,6 +54,34 @@ class TestCron(unittest.TestCase):
         for master in (os.path.join(appdir, "cron.master"), "cron.master"):
             if os.path.exists(master):
                 os.unlink(master)
+
+    def _parse(self, schedule):
+        task = parsecronline(schedule + " root *applications/app/cron/job.py")
+        self.assertEqual(task.pop("user"), "root")
+        self.assertEqual(task.pop("cmd"), "*applications/app/cron/job.py")
+        return task
+
+    def test_0_parsecronline(self):
+        self.assertEqual(self._parse("* * * * *"), {})
+        self.assertEqual(self._parse("5,35 6 * * *"), {"min": [5, 35], "hr": [6]})
+        self.assertEqual(self._parse("*/15 8-10 * * *")["min"], [0, 15, 30, 45])
+        self.assertEqual(self._parse("*/15 8-10 * * *")["hr"], [8, 9, 10])
+        self.assertEqual(self._parse("@reboot")["min"], [-1])
+        self.assertEqual(
+            self._parse("@weekly"), {"min": [0], "hr": [0], "dow": [0]}
+        )
+        # the step counts from the start of the range
+        self.assertEqual(self._parse("1-9/2 * * * *")["min"], [1, 3, 5, 7, 9])
+        self.assertEqual(self._parse("* 9-18/3 * * *")["hr"], [9, 12, 15, 18])
+        # Sunday is both 0 and 7
+        self.assertEqual(self._parse("* * * * 7")["dow"], [0])
+        self.assertEqual(self._parse("* * * * 5-7")["dow"], [5, 6, 0])
+        # names, also in ranges
+        self.assertEqual(self._parse("* * * * sun,Wed")["dow"], [0, 3])
+        self.assertEqual(self._parse("* * * * mon-fri")["dow"], [1, 2, 3, 4, 5])
+        self.assertEqual(self._parse("* * * * sat-sun")["dow"], [6, 0])
+        self.assertEqual(self._parse("* * * jan,jul *")["mon"], [1, 7])
+        self.assertEqual(self._parse("* * * jun-AUG *")["mon"], [6, 7, 8])
 
     def test_1_Token(self):
         app_path = os.path.join(os.getcwd(), "applications", test_app_name)
