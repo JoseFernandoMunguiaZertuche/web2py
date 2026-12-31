@@ -75,6 +75,13 @@ class TestSerializers(unittest.TestCase):
         summary = [ln for ln in lines if ln.startswith("SUMMARY:")][-1]
         self.assertIn("\\n", summary)
 
+    def testICSCalendarName(self):
+        self.assertIn("\nX-WR-CALNAME:My events\n", ics([], title="My events"))
+        self.assertIn(
+            "\nX-WR-CALNAME:Team\n", ics([], title="My events", calname="Team")
+        )
+        self.assertNotIn("X-WR-CALNAME", ics([], title="My events", calname=False))
+
     def testICSTextEscaping(self):
         # RFC 5545 section 3.3.11: backslash, semicolon and comma are escaped
         events = [
