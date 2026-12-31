@@ -590,6 +590,24 @@ class TestsForJobGraph(BaseTestScheduler):
 
 
 class TestsForSchedulerAPIs(BaseTestScheduler):
+
+    def testQueue_Cronline(self):
+        s = Scheduler(self.db)
+        before = datetime.datetime.now().replace(microsecond=0)
+        # the first run comes from the cron line, also without a start_time
+        queued = s.queue_task("foo", cronline="0 0 1 1 *")
+        task = self.db.scheduler_task(queued["id"])
+        self.assertGreaterEqual(task.start_time, before)
+        self.assertEqual(
+            str(task.next_run_time), "%d-01-01 00:00:00" % (task.start_time.year + 1)
+        )
+        start_time = datetime.datetime(2030, 5, 6, 7, 8, 9)
+        queued = s.queue_task("foo", cronline="30 9 * * *", start_time=start_time)
+        task = self.db.scheduler_task(queued["id"])
+        self.assertEqual(task.start_time, start_time)
+        self.assertEqual(str(task.next_run_time), "2030-05-06 09:30:00")
+        rejected = s.queue_task("foo", cronline="0 99 * * *")
+        self.assertIn("cronline", rejected["errors"])
     def testQueue_Task(self):
         def isnotqueued(result):
             self.assertEqual(result.get("id"), None)

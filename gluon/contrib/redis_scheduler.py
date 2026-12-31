@@ -488,8 +488,10 @@ class RScheduler(Scheduler):
             return None
         times_run = task.times_run + 1
         if task.cronline:
-            cron_recur = CronParser(task.cronline, now.replace(second=0))
-            next_run_time = cron_recur.get_next()
+            cron_recur = CronParser(
+                task.cronline, now.replace(second=0, microsecond=0)
+            )
+            next_run_time = cron_recur.next()
         elif not task.prevent_drift:
             next_run_time = task.last_run_time + datetime.timedelta(seconds=task.period)
         else:
@@ -753,8 +755,10 @@ class RScheduler(Scheduler):
         )
         if cronline:
             try:
-                start_time = kwargs.get("start_time", self.now)
-                next_run_time = CronParser(cronline, start_time).get_next()
+                start_time = kwargs.get("start_time", self.now())
+                next_run_time = CronParser(
+                    cronline, start_time.replace(second=0, microsecond=0)
+                ).next()
                 kwargs.update(start_time=start_time, next_run_time=next_run_time)
             except:
                 pass

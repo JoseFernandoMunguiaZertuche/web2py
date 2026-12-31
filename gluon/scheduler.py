@@ -1752,8 +1752,10 @@ class Scheduler(threading.Thread):
         )
         if cronline:
             try:
-                start_time = kwargs.get("start_time", self.now)
-                next_run_time = CronParser(cronline, start_time).next()
+                start_time = kwargs.get("start_time", self.now())
+                next_run_time = CronParser(
+                    cronline, start_time.replace(second=0, microsecond=0)
+                ).next()
                 kwargs.update(start_time=start_time, next_run_time=next_run_time)
             except Exception:
                 pass
